@@ -1,0 +1,20 @@
+# --- macOS / editör ---
+.DS_Store
+.idea/
+*.iml
+
+# --- Android / Gradle (derleme çıktıları, yerel ayarlar) ---
+build/
+.gradle/
+.cxx/
+.externalNativeBuild/
+captures/
+local.properties
+*.apk
+*.aab
+
+ml/models/
+ml/photos/
+ml/cache/
+
+docs/rapor/
