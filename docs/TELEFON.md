@@ -15,7 +15,7 @@ Hata verirse: `adb uninstall com.example.galeriarama` yapıp tekrar kur (imza uy
 ## İlk açılış
 1. Galeri izni sorulur: **Tümüne izin ver** önerilir ("kısıtlı erişim" yalnızca seçilen fotoğrafları görür).
 2. "Arama motoru hazırlanıyor": model dosyaları (~220 MB) bir kez uygulama alanına kopyalanır (birkaç saniye).
-3. İlk kez fotoğraflar indekslenir (üstte ilerleme çubuğu). Uygulama AÇIKKEN sürer, kapatırsan kaldığı yerden devam eder. Süre fotoğraf sayısıyla artar; emülatörde 369 fotoğraf 114 sn sürdü. Bitmeden arama yapılırsa yalnızca o ana kadar indekslenenler aranır.
+3. İlk kez fotoğraflar indekslenir (üstte ilerleme çubuğu). Uygulama AÇIKKEN sürer, kapatırsan kaldığı yerden devam eder. Süre fotoğraf sayısıyla artar; emülatörde 369 fotoğraf 114 sn sürdü. İndeksleme bitene kadar arama yapılamaz (indeks bitince belleğe alınır; kutuya yazılanlar sonuç vermez). Büyük galerilerde (binlerce fotoğraf) ilk indeksleme uzun sürebilir; gerçek telefon süresi ölçülmedi.
 4. Sonra her açılışta yalnızca yeni fotoğraflar indekslenir.
 
 ## Sorun giderme
