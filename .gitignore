@@ -17,4 +17,5 @@ ml/models/
 ml/photos/
 ml/cache/
 
-docs/rapor/
+docs/rapor/*
+rapor/
