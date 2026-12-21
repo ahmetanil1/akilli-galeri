@@ -7,7 +7,36 @@ Telefondaki fotoğrafları internete bağlanmadan, serbest Türkçe ifadelerle (
 - **Arama (her tuşta):** Yazılan Türkçe metin, çok dilli CLIP metin modeliyle aynı vektör uzayına çevrilir ve fotoğraf vektörleriyle iç çarpılır. Aramada hiçbir fotoğraf analiz edilmez, bulut ya da ağ kullanılmaz.
 - **Ek özellikler:** sorgu şablonu ve eş anlamlı sözlük, Türkçe karaktersiz yazımın düzeltilmesi, z-skoruyla göreli eşik, otomatik fotoğraf etiketleri ve yazdıkça etiket araması, büyütme ekranı, sayfalama.
 
-Ayrıntılar ve ölçümler: [`docs/`](docs/README.md).
+## Mimari özeti
+
+```mermaid
+flowchart LR
+    subgraph IDX["İndeksleme (bir kez)"]
+        G[Galeri] --> P[Bütün + parçalar] --> IE[CLIP görüntü<br/>kodlayıcı] --> DB[(SQLite indeksi)]
+    end
+    subgraph SRC["Arama (her tuşta)"]
+        Q[Türkçe sorgu] --> TE[Metin kodlayıcı<br/>TR + EN karşılık] --> S[İç çarpım] --> Z[z-skoru eşiği] --> R[Sonuçlar /<br/>en yakınlar]
+    end
+    DB -. hazır vektörler .-> S
+```
+
+Kod üç katmandır: `ui/` (Jetpack Compose), `ml/` (modeller, arama, eşik, etiket), `data/` (MediaStore, SQLite). Diyagramların tamamı (bileşen, kullanım senaryosu, sıra, veri modeli) ve karar kayıtları: [`docs/MIMARI.md`](docs/MIMARI.md).
+
+## Temel mimari kararlar
+
+| Karar | Neden | Ölçülen etki |
+|---|---|---|
+| CLIP ortak anlam uzayı | Sabit etiket kümesi olmadan serbest Türkçe cümle | Hit@1 36/38 (369 fotoğraf) |
+| Önceden indeks, aramada görüntü analizi yok | Her tuşta hızlı yanıt, ağ yok | Sorgu kodlama 1–4 ms |
+| Parçalı indeks (bütün + 224×224 parçalar) | Küçük nesneleri bulmak | Küçük nesne mAP 0.321 → 0.411 |
+| Türkçe şablon + İngilizce karşılık | Ayrı çeviri modeli olmadan doğruluk | mAP 0.738 → 0.791 |
+| z-skoru ile göreli eşik | Puanın mutlak değeri galeriye göre değişir | F1 0.582 → 0.655 |
+| “Bulunamadı” yerine en yakın sonuçlar | “Var/yok” kesin ayrılamıyor | Boş ekran yok |
+| Room yerine doğrudan SQLite | Tek tablo | Ek bağımlılık yok |
+
+Her kararın sorunu, alternatifleri ve bedeli [`docs/MIMARI.md`](docs/MIMARI.md) içindedir. Ölçüm yöntemi ve sınırlar: [`docs/OLCUM.md`](docs/OLCUM.md).
+
+Diğer ayrıntılar: [`docs/`](docs/README.md).
 
 ## Gereksinimler
 - Android Studio (ya da JDK 11+ ve Android SDK), minSdk 29, bir emülatör ya da telefon
