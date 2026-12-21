@@ -54,7 +54,7 @@ class SentenceEvalTest {
             val outcomes = HashMap<String, Int>() // "VAR->Found" gibi sayaçlar
             for (q in queries) {
                 val rel = relevant(q)
-                val qv = te.encode(QueryPrompt.build(q.tr))
+                val qv = QueryEncoder.encode(te, q.tr)
                 val ranked = Search.rank(qv, items, top = items.size)
                 val topZ = ResultFilter.topZ(ranked)
                 // üretimdeki gibi: ilk 3 sonucun, puanı veren vektör üzerinden dağarcık farkı
@@ -69,8 +69,8 @@ class SentenceEvalTest {
             Log.i("GaleriEval", "KARAR ÖZETİ: " + outcomes.toSortedMap().entries.joinToString("  ") { "${it.key}=${it.value}" })
             rowsP.forEach { Log.i("GaleriEval", "VAR  $it") }
             rowsA.forEach { Log.i("GaleriEval", "YOK  $it") }
-            for ((mode, build) in listOf<Pair<String, (String) -> String>>(
-                "ham sorgu" to { s -> s }, "bir X fotoğrafı" to { s -> QueryPrompt.build(s) })) {
+            for ((mode, encode) in listOf<Pair<String, (String) -> FloatArray>>(
+                "ham sorgu" to { s -> te.encode(s) }, "üretim (TR şablon + EN)" to { s -> QueryEncoder.encode(te, s) })) {
                 var hit1 = 0; var n = 0; var ap = 0.0; var p5 = 0.0
                 val present = ArrayList<Float>(); val absent = ArrayList<Float>()
                 val perQuery = StringBuilder()
@@ -82,7 +82,7 @@ class SentenceEvalTest {
                 val zPresent = ArrayList<Float>(); val zAbsent = ArrayList<Float>()
                 for (q in queries) {
                     val rel = relevant(q)
-                    val ranked = Search.rank(te.encode(build(q.tr)), items, top = items.size)
+                    val ranked = Search.rank(encode(q.tr), items, top = items.size)
                     val top = ranked.first().score
                     val all = ranked.map { it.score }
                     val mean = all.average().toFloat()

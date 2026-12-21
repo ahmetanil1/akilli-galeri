@@ -59,7 +59,7 @@ class PartsEvalTest {
                 if (truth.size < 4) { Log.i("GaleriParts", "atlandı (küçük örnek <4): $q n=${truth.size}"); continue }
                 val bigIds = items.filter { (objects.getValue(it.name)[cat] ?: 0f) > 0.06f }.map { it.id }.toSet() // büyük olanlar nötr
                 nCat++
-                val qv = te.encode(QueryPrompt.build(q))
+                val qv = QueryEncoder.encode(te, q)
                 small.append("%-18s n=%2d ".format(q, truth.size))
                 configs.forEachIndexed { ci, (name, cfg) ->
                     val ranked = Search.rank(qv, items, top = items.size, useParts = cfg.first, penalty = cfg.second).filter { it.id !in bigIds }
@@ -81,7 +81,7 @@ class PartsEvalTest {
                 var n = 0; var hit1 = 0; var ap = 0.0; var p5 = 0.0; var f1 = 0.0
                 for ((q, g) in queries) {
                     val rel = relevant(g); if (rel.isEmpty()) continue; n++
-                    val ranked = Search.rank(te.encode(QueryPrompt.build(q)), items, top = items.size, useParts = cfg.first, penalty = cfg.second)
+                    val ranked = Search.rank(QueryEncoder.encode(te, q), items, top = items.size, useParts = cfg.first, penalty = cfg.second)
                     if (ranked.first().id in rel) hit1++
                     p5 += ranked.take(5).count { it.id in rel } / 5.0
                     var found = 0; var s = 0.0
