@@ -59,7 +59,7 @@ import androidx.compose.ui.unit.dp
 import com.example.galeriarama.data.IndexDb
 import com.example.galeriarama.data.Photo
 import com.example.galeriarama.ml.Indexer
-import com.example.galeriarama.ml.QueryPrompt
+import com.example.galeriarama.ml.QueryEncoder
 import com.example.galeriarama.ml.ResultFilter
 import com.example.galeriarama.ml.Hit
 import com.example.galeriarama.ml.Search
@@ -183,9 +183,7 @@ fun SearchScreen(
             }
 
             // 2) ANLAM ARAMASI (tam kelime/cümle): "muz", "düz yolda giden insan"
-            val queryVector = enc.encode(
-                QueryPrompt.build(text)
-            )
+            val queryVector = QueryEncoder.encode(enc, text)
 
             val ranked = Search.rank(
                 queryVector,

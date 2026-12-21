@@ -106,7 +106,7 @@ object Suggestions {
     // ~470 ifade x ~370 fotoğraf x ~7 vektör: birkaç saniye (asıl iş: ifadeleri kodlamak).
     fun build(encoder: TextEncoder, items: List<IndexedPhoto>): Vocab = Vocab(
         ALL.map { phrase ->
-            val v = encoder.encode(QueryPrompt.build(phrase))
+            val v = QueryEncoder.encode(encoder, phrase)
             val ranked = Search.rank(v, items, top = items.size)
             val scores = ranked.map { it.score }
             val mean = scores.average().toFloat()
