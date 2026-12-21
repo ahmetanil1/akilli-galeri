@@ -151,7 +151,7 @@ fun SearchScreen(
             Suggestions.build(enc, list)
         }
         // 20'den az fotoğraflı galeride z-skoru istatistiği anlamsız: etiket üretme (arama anlam yoluyla sürer)
-        tagMap = if (list.size < ResultFilter.MIN_GALLERY) emptyMap() else withContext(Dispatchers.Default) { list.associate { it.id to with(Suggestions) { built.tagsFor(it, k = 12, strongOnly = true) } } }
+        tagMap = if (list.size < ResultFilter.MIN_GALLERY) emptyMap() else withContext(Dispatchers.Default) { list.associate { it.id to with(Suggestions) { built.tagsFor(it, k = 12) } } }
         vocab = built
     }
 
@@ -452,7 +452,7 @@ fun SearchScreen(
                         modifier = Modifier.padding(vertical = 12.dp)
                     ) {
                         Text(
-                            text = "“$s” için en yakın sonuçlar gösteriliyor",
+                            text = "“$s” ile tam eşleşen etiket ya da fotoğraf bulunamadı. En yakın sonuçlar gösteriliyor",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.padding(horizontal = 16.dp)
@@ -552,7 +552,7 @@ fun SearchScreen(
         val vIndex = if (vid == null) -1 else shown.indexOfFirst { it.id == vid }
         if (vIndex >= 0) {
             val photo = shown[vIndex]
-            // Gösterilen etiketler = aranabilen etiketler (tagMap). Hiç güçlü etiket yoksa en yakın 3 aday gösterilir.
+            // Gösterilen etiketler = aranabilen etiketler (tagMap); her fotoğrafın en az 3 etiketi vardır (galeri >= 20 foto ise).
             val tags = remember(photo.id, vocab, items, tagMap) {
                 val strong = tagMap[photo.id].orEmpty()
                 if (strong.isNotEmpty() || (items?.size ?: 0) < ResultFilter.MIN_GALLERY) strong else {

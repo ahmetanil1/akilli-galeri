@@ -57,7 +57,7 @@ object Suggestions {
     private val CORE_SET = CORE.toSet()
 
     const val TAG_Z = 3.0f       // bir ifade fotoğrafta en az bu z ile eşleşiyorsa o fotoğrafın "etiketi" sayılır
-    const val TAG_WEAK_Z = 2.5f  // etiketi 3'ten az fotoğrafta, en iyi zayıf adaylarla (bu z ve üstü) 3'e tamamlanır
+    const val TAG_WEAK_Z = 2.5f  // renkli birleşik etiketin ("mavi muz") nesnesi bu z'yi geçmiyorsa birleşik etiket uydurma sayılır
     const val MIN_TAGS = 3
     const val MAX_TAGS = 8
 
@@ -118,15 +118,15 @@ object Suggestions {
     // Bir fotoğrafın "etiketleri": bu fotoğrafta güçlü eşleşen ifadeler. Kullanıcıya "bunları yazarak bu fotoğrafı bulabilirsin"
     // diye gösterilir. Bütün + parça vektörlerinin en iyisi sayıldığı için köşedeki küçük şeyler de etiket olabilir.
     // Güçlü (z >= 3.0) etiketlerin hepsi, 3'ten azsa zayıf (z >= 2.5) adaylarla tamamlanır. Tekrarı azaltmak için: aynı nesne için en fazla bir "renk + nesne" ifadesi.
-    fun Vocab.tagsFor(photo: IndexedPhoto, k: Int = MAX_TAGS, strongOnly: Boolean = false): List<String> {
+    fun Vocab.tagsFor(photo: IndexedPhoto, k: Int = MAX_TAGS): List<String> {
         val scored = entries.map { e -> e to (Search.score(e.vector, photo).score - e.mean) / e.std }
-            .filter { it.second >= TAG_WEAK_Z }
-            .sortedByDescending { it.second }
+            .sortedByDescending { it.second } // eşik YOK: güçlü etiketi olmayan fotoğraf da en iyi adaylarla MIN_TAGS'e tamamlanır
+
         val out = ArrayList<String>(); val usedBase = HashSet<String>()
-        val seen = scored.map { it.first.phrase }.toSet() // z >= 2.5 olanlar
+        val seen = scored.filter { it.second >= TAG_WEAK_Z }.map { it.first.phrase }.toSet() // z >= 2.5 olanlar
         val known = entries.map { it.phrase }.toSet()
         for ((e, z) in scored) {
-            if (z < TAG_Z && (strongOnly || out.size >= MIN_TAGS)) break // zayıf adaylar sadece eksik kalan etiketleri tamamlar
+            if (z < TAG_Z && out.size >= MIN_TAGS) break // zayıf adaylar yalnızca MIN_TAGS'e kadar tamamlar: her fotoğrafın en az 3 etiketi olur
             val words = e.phrase.split(" ")
             val base = if (words.size > 1 && words[0] in COLORS) words.drop(1).joinToString(" ") else null
             // "mavi muz" gibi renkli birleşik, nesnenin kendisi ("muz") bu fotoğrafta güçlü değilse uydurmadır (mavi dalga + muz sözcüğü)
