@@ -19,13 +19,14 @@ object ResultFilter {
     // DİKKAT: fark "bulunamadı" demek için KULLANILMAZ. Parçalı indeksle ölçüldü: galeride olan küçük nesneler (şişe, dur levhası)
     // ile olmayan sorgular (uzay roketi) aynı fark aralığına düşüyor; "yok" demek var olan fotoğrafı saklamak olurdu.
     const val CONTRAST_NEAR = -0.024f
+    const val NEAREST_SHOWN = 15   // hiçbir fotoğraf eşiği geçmezse yine de gösterilen en yakın sonuç sayısı
     const val MIN_GALLERY = 20     // çok küçük galeride istatistik anlamsız: ilk 12'yi göster
 
     sealed interface Outcome {
         val hits: List<Hit>
         data class Found(override val hits: List<Hit>) : Outcome  // güvenle eşleşti
         data class Near(override val hits: List<Hit>) : Outcome   // zayıf: "en yakın sonuçlar"
-        data object None : Outcome { override val hits: List<Hit> = emptyList() } // bulunamadı
+        data object None : Outcome { override val hits: List<Hit> = emptyList() } // yalnızca boş galeri
     }
 
     // ranked: Search.rank ile TÜM galeri için, büyükten küçüğe sıralı.
@@ -33,11 +34,13 @@ object ResultFilter {
     fun decide(ranked: List<Hit>, contrast: Float? = null): Outcome {
         if (ranked.isEmpty()) return Outcome.None
         if (ranked.size < MIN_GALLERY) return Outcome.Found(ranked.take(12))
-        val stats = Stats.of(ranked.map { it.score }) ?: return Outcome.None
+        // Hiçbir şey eşiği geçmese bile "bulunamadı" ile bitirme: en yakın NEAREST_SHOWN fotoğrafı "en yakın sonuçlar" olarak göster.
+        val stats = Stats.of(ranked.map { it.score }) ?: return Outcome.Near(ranked.take(NEAREST_SHOWN))
         val shown = ranked.filter { stats.z(it.score) >= Z_SHOW }.take(MAX_SHOWN)
-        if (shown.isEmpty()) return Outcome.None
+        if (shown.isEmpty()) return Outcome.Near(ranked.take(NEAREST_SHOWN))
         val confident = stats.z(ranked.first().score) >= Z_CONFIDENT && (contrast == null || contrast >= CONTRAST_NEAR)
-        return if (confident) Outcome.Found(shown) else Outcome.Near(shown)
+        // Tam eşleşme değilse (Near) liste en az NEAREST_SHOWN'a tamamlanır: kullanıcı "en yakın" sonuçların bir sayfasını görür.
+        return if (confident) Outcome.Found(shown) else Outcome.Near(ranked.take(maxOf(shown.size, NEAREST_SHOWN)))
     }
 
     // En yüksek puanın z değeri (öneri listesinde "galeride bu gerçekten var mı?" sorusu için).

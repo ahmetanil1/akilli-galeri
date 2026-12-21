@@ -15,13 +15,19 @@ class ResultFilterTest {
         assertEquals(1, out.hits.size)
     }
 
-    @Test fun puanlar_birbirine_cok_yakinsa_hicbiri_ayrismaz_None() {
+    // Hiçbir fotoğraf ayrışmasa da "bulunamadı" denmez: en yakın NEAREST_SHOWN fotoğraf Near olarak gösterilir.
+    @Test fun puanlar_birbirine_cok_yakinsa_en_yakinlar_Near() {
         val ranked = hits(*FloatArray(100) { 0.25f + (it % 7) * 0.0005f })
-        assertTrue(ResultFilter.decide(ranked) is ResultFilter.Outcome.None)
+        val out = ResultFilter.decide(ranked)
+        assertTrue(out is ResultFilter.Outcome.Near)
+        assertEquals(ResultFilter.NEAREST_SHOWN, out.hits.size)
+        assertEquals(ranked.take(ResultFilter.NEAREST_SHOWN), out.hits)
     }
 
-    @Test fun hepsi_ayniysa_None() {
-        assertTrue(ResultFilter.decide(hits(*FloatArray(50) { 0.3f })) is ResultFilter.Outcome.None)
+    @Test fun hepsi_ayniysa_Near() {
+        val out = ResultFilter.decide(hits(*FloatArray(50) { 0.3f }))
+        assertTrue(out is ResultFilter.Outcome.Near)
+        assertEquals(ResultFilter.NEAREST_SHOWN, out.hits.size)
     }
 
     @Test fun kucuk_galeride_ilk_12_gosterilir() {
@@ -38,7 +44,8 @@ class ResultFilterTest {
     @Test fun cok_dusuk_kontrast_None_yapmaz_Near_yapar() {
         val out = ResultFilter.decide(strong, contrast = -0.06f)
         assertTrue(out is ResultFilter.Outcome.Near)
-        assertEquals(1, out.hits.size)
+        assertEquals(ResultFilter.NEAREST_SHOWN, out.hits.size) // 1 fotoğraf eşiği geçti, liste 15'e tamamlanır
+        assertEquals(strong.first(), out.hits.first())
     }
 
     @Test fun orta_kontrast_Found_olanı_Near_yapar() =
