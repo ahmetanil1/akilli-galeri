@@ -3,7 +3,7 @@ package com.example.galeriarama.ui
 import kotlin.math.max
 import kotlin.math.min
 
-// Sayfalama hesabı (ekrandan bağımsız, saf Kotlin; birim testi var). Bir sayfada 3 sütun x 7 satır = 21 fotoğraf.
+// Sayfalama hesabı (ekrandan bağımsız, saf Kotlin; birim testi var). Bir sayfada 3 sütun x 15 satır = 45 fotoğraf.
 object Paging {
     const val COLUMNS = 3
     const val ROWS = 15
